@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Run the tests
+        run: python -m pytest
+      - name: Smoke test the README commands
+        run: |
+          python -m shoplearn train --fee 200 --days 1000 --seed 0 --out ck.json
+          python -m shoplearn train --fee 200 --days 2000 --seed 0 --resume ck.json --out ck.json
+          python -m shoplearn evaluate ck.json
